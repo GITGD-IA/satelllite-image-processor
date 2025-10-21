@@ -13,6 +13,8 @@ from datetime import date
 from datetime import datetime, timedelta
 from dateutil import relativedelta
 
+from utils.images_processed import save_images_processed, load_images_processed, get_images_processed_path_file
+
 from RGB_VI import rgbvis
 
 class timeSeries:
@@ -221,29 +223,36 @@ class timeSeries:
     periodos = os.listdir(ranch_path)
     
     for year in periodos:
-        #if not(year.isnumeric()):
-        #    continue
+        if not(year.isnumeric()):
+           continue
         
-        if year == '2018' or not(year.isnumeric()):
-            continue
+        images_to_add = []
+
+        imgFolders = os.listdir(ranch_path + year)
+        print(set(imgFolders))
+
+        processed_images_file = get_images_processed_path_file(self.VIname)
+        images_processed = load_images_processed(processed_images_file)
+        print(images_processed)
+
+        if not images_processed:
+          images_to_add = imgFolders
         else:
-          imgFolders = os.listdir(ranch_path + year)
-          for folder in imgFolders:
-              map_path = ranch_path + year +'/'+folder + '/'
+          images_to_add = list(set(imgFolders) - images_processed  )
+        print(f"Images to add: {images_to_add}")
 
-              contour = 10
-              rgb_ndvi = rgbvis(ranch_path,map_path,contour)
-
-              img_date = pd.to_datetime(rgb_ndvi.imgDate)
-              ts_df_dates = self.timeSeries.index
-
-              if img_date in ts_df_dates:
-                  print(f"Date {img_date} already exists in the {self.VIname} time series. Skipping.")
-
-              else:
-                print("Adding new date to time series:", img_date)
-                self.addRow(self.getVIvalues(rgb_ndvi))
-                
+        for folder in images_to_add:
+            map_path = ranch_path + year +'/'+folder + '/'
+            contour = 10
+            rgb_ndvi = rgbvis(ranch_path,map_path,contour)
+            img_date = pd.to_datetime(rgb_ndvi.imgDate)
+            ts_df_dates = self.timeSeries.index
+            if img_date in ts_df_dates:
+                print(f"Date {img_date} already exists in the {self.VIname} time series. Skipping.")
+            else:
+              print("Adding new date to time series:", img_date)
+              self.addRow(self.getVIvalues(rgb_ndvi))
+            save_images_processed(folder, processed_images_file)
     self.saveTS(self.timeSeries,'timeseries.csv')
 
   def graphTS(self, TSdata):
