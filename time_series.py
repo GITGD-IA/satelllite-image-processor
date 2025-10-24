@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from dateutil import relativedelta
 
 from utils.images_processed import save_images_processed, load_images_processed, get_images_processed_path_file
+from utils.logger import Logger
 
 from RGB_VI import rgbvis
 
@@ -49,7 +50,7 @@ class timeSeries:
       data = ["date","count", "scl45",  "min","Q1","mean","Q3","max","path","std"]
       df = pd.DataFrame(columns=data,index=[])
     df = df.set_index('date')
-    df.index = pd.to_datetime(df.index,  dayfirst=True)
+    df.index = pd.to_datetime(df.index,  dayfirst=False)
     return df
 
   def getCSVnc(self):
@@ -60,7 +61,7 @@ class timeSeries:
       data = ["date","count", "scl45",  "min","Q1","mean","Q3","max","path","std"]
       df = pd.DataFrame(columns=data,index=[])
     df = df.set_index('date')
-    df.index = pd.to_datetime(df.index, dayfirst=True)
+    df.index = pd.to_datetime(df.index, dayfirst=False)
     return df
 
   def getMapVI(self,imgSatellite):
@@ -137,7 +138,7 @@ class timeSeries:
   def addRow(self, new_row: pd.DataFrame):
     df = self.timeSeries
     new_row = new_row.set_index('date')
-    new_row.index = pd.to_datetime(new_row.index, dayfirst=True)
+    new_row.index = pd.to_datetime(new_row.index, dayfirst=False)
     existing_dates = set(df.index)
     new_dates = set(new_row.index)
 
@@ -151,7 +152,7 @@ class timeSeries:
   def addRowNC(self, new_row):
     df = self.timeSeriesNC
     new_row = new_row.set_index('date')
-    new_row.index = pd.to_datetime(new_row.index, dayfirst=True)
+    new_row.index = pd.to_datetime(new_row.index, dayfirst=False)
     self.timeSeriesNC = pd.concat([df, new_row])
 
   def saveTS(self,data, TSsufix):
@@ -229,17 +230,15 @@ class timeSeries:
         images_to_add = []
 
         imgFolders = os.listdir(ranch_path + year)
-        print(set(imgFolders))
 
         processed_images_file = get_images_processed_path_file(self.VIname)
         images_processed = load_images_processed(processed_images_file)
-        print(images_processed)
 
         if not images_processed:
           images_to_add = imgFolders
         else:
           images_to_add = list(set(imgFolders) - images_processed  )
-        print(f"Images to add: {images_to_add}")
+        Logger.info(f"Images to add: {images_to_add} for {self.VIname} from year {year}")
 
         for folder in images_to_add:
             map_path = ranch_path + year +'/'+folder + '/'
@@ -248,9 +247,9 @@ class timeSeries:
             img_date = pd.to_datetime(rgb_ndvi.imgDate)
             ts_df_dates = self.timeSeries.index
             if img_date in ts_df_dates:
-                print(f"Date {img_date} already exists in the {self.VIname} time series. Skipping.")
+                Logger.info(f"Date {img_date} already exists in the {self.VIname} time series. Skipping.")
             else:
-              print("Adding new date to time series:", img_date)
+              Logger.info(f"Adding new date to time series: {img_date}")
               self.addRow(self.getVIvalues(rgb_ndvi))
             save_images_processed(folder, processed_images_file)
     self.saveTS(self.timeSeries,'timeseries.csv')
@@ -277,7 +276,7 @@ class timeSeries:
     if os.path.exists(file):
       dfNDVI = pd.read_csv(file)
       dfNDVI = dfNDVI.set_index('date')
-      dfNDVI.index = pd.to_datetime(dfNDVI.index, dayfirst=True)
+      dfNDVI.index = pd.to_datetime(dfNDVI.index, dayfirst=False)
       self.removeClouds(dfNDVI,dfVI)
       self.saveTS(dfVI,'timeseriesNoClouds.csv')
 
