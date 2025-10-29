@@ -1,0 +1,9 @@
+services:
+  image_processor:
+    build: .
+    container_name: satellite_image_processor
+    volumes:
+      - ./SENTINEL2:/app/SENTINEL2
+    environment:
+      - SIP_WORK_DIRECTORY=/app
+    command: python main.py
