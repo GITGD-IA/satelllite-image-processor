@@ -1,10 +1,9 @@
-import json
+import json, os
 
-
-IMAGES_PROCESSED_PATH_FILE = './SENTINEL2/Praderas/_SYSTEM/images_processed.json'
+ROOT = os.getenv('SIP_WORK_DIRECTORY')
 
 def get_images_processed_path_file(VI_type):
-    return f'./SENTINEL2/Praderas/_SYSTEM/images_processed/{VI_type}.json'
+    return f'{ROOT}/SENTINEL2/Praderas/_SYSTEM/images_processed/{VI_type}.json'
 
 def load_images_processed(file):
     try:
