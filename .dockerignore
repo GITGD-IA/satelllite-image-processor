@@ -1,0 +1,9 @@
+.git/
+.gitignore
+Dockerfile
+__pycache__/
+
+SENTINEL2/
+sentinel2_server/
+*.ipynb
+monitorcana_database/
