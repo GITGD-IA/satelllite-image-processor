@@ -2,3 +2,4 @@ __pycache__/
 sentinel2_server/
 *.ipynb
 monitorcana_database/
+.env
