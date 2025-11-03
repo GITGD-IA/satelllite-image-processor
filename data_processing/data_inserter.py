@@ -61,7 +61,7 @@ def validate_df(df: pd.DataFrame, table: str):
     return df_validated
 
 def insert_df_to_db(df: pd.DataFrame, table, date_column='created_at'):
-    user = os.gentenv('DB_USER')
+    user = os.getenv('DB_USER')
     password = os.getenv('DB_PASSWORD')
     host = os.getenv('DB_HOST')
     port = os.getenv('DB_PORT')
