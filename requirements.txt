@@ -8,3 +8,5 @@ GDAL @ file:///app/GDAL-3.5.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x8
 watchdog==6.0.0
 psycopg2==2.9.11
 SQLAlchemy==2.0.44
+requests==2.32.5
+rich==14.2.0
