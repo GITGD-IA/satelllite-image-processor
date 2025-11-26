@@ -110,30 +110,30 @@ class timeSeries:
       lstValues.append(serie['VIvalues'])
       i += .1
     data = {
-        "date":imgSatellite.imgDate.strftime('%d/%m/%Y'),
+        "created_at":imgSatellite.imgDate.strftime('%Y-%m-%d'),
         "count":stats['count'],
         "scl45": classes45,
         "min":stats['min'],
-        "Q1":stats['25%'],
+        "q1":stats['25%'],
         "mean": stats['mean'],
-        "Q3":stats['75%'],
+        "q3":stats['75%'],
         "max":stats['max'],
         "path": imgSatellite.folderSatellite,
         "std":  stats['std'],
-        "-1_0": lstValues[0],
-        "0_.1": lstValues[1],
-        ".1_.2": lstValues[2],
-        ".2_.3": lstValues[3],
-        ".3_.4": lstValues[4],
-        ".4_.5": lstValues[5],
-        ".5_.6": lstValues[6],
-        ".6_.7": lstValues[7],
-        ".7_.8": lstValues[8],
-        ".8_.9": lstValues[9],
-        ".9_1": lstValues[10]
+        "range_1_0": lstValues[0],
+        "range_0_1": lstValues[1],
+        "range_1_2": lstValues[2],
+        "range_2_3": lstValues[3],
+        "range_3_4": lstValues[4],
+        "range_4_5": lstValues[5],
+        "range_5_6": lstValues[6],
+        "range_6_7": lstValues[7],
+        "range_7_8": lstValues[8],
+        "range_8_9": lstValues[9],
+        "range_9_1": lstValues[10]
         }
-    df = pd.DataFrame(data,index=[0])
-    return df
+    return data
+    
 
   def addRow(self, new_row: pd.DataFrame):
     df = self.timeSeries
@@ -219,7 +219,7 @@ class timeSeries:
         #print(stats)
     #return df
 
-  def createCSVraw(self):
+  def createCSVraw(self, img_path:str):
     ranch_path = self.pathCrop
     periodos = os.listdir(ranch_path)
     
