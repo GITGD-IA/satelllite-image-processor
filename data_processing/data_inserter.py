@@ -1,10 +1,10 @@
 import os
 import pandas as pd
-from sqlalchemy import create_engine, text
+from services.api_service import MonitorCanaApiService
 from utils.logger import Logger
 
 PROJECT_ROOT = os.getenv('SIP_WORK_DIRECTORY')
-_SYSTEM_PATH = f'{PROJECT_ROOT}/SENTINEL2/Praderas/_SYSTEM'
+_SYSTEM_PATH = f'/content/drive/MyDrive/SENTINEL2/Praderas/_SYSTEM'
 
 csv_table_relation = [
         {'csv': f'{_SYSTEM_PATH}/NDVItimeseries.csv', 'table': 'Satelite_NDVI'},
@@ -55,41 +55,45 @@ def validate_df(df: pd.DataFrame, table: str):
     df_validated['range_8_9'] = df['.8_.9'].astype(int)  # float64 → integer
     df_validated['range_9_1'] = df['.9_1'].astype(int)   # float64 → integer
     
+    range_columns = [
+    'range_1_0', 'range_0_1', 'range_1_2', 'range_2_3', 
+    'range_3_4', 'range_4_5', 'range_5_6', 'range_6_7', 
+    'range_7_8', 'range_8_9', 'range_9_1'
+    ]
+
+    df_validated['ndvival'] = df_validated[range_columns].values.tolist()
+
     if table == 'Satelite_NDVI':
         df_validated['status'] = 0
 
-    return df_validated
+    df_final = df_validated.drop(columns=range_columns)
+    
+    return df_final
 
 def insert_df_to_db(df: pd.DataFrame, table, date_column='created_at'):
-    user = os.getenv('DB_USER')
-    password = os.getenv('DB_PASSWORD')
-    host = os.getenv('DB_HOST')
-    port = os.getenv('DB_PORT')
-    database = os.getenv('DB_NAME')
-    
-    engine = create_engine(f'postgresql://{user}:{password}@{host}:{port}/{database}')
-
     try:
-        with engine.connect() as conn:
-            dates_in_db = conn.execute(text(
-                f"SELECT DISTINCT {date_column} FROM \"{table}\""
-            ))
-            existing_dates = {row[0] for row in dates_in_db}
-
-            df_filtered = df[~df[date_column].isin(existing_dates)]
-
-            if df_filtered.empty:
-                Logger.info("No new records to insert.")
-                return 0
-            df_filtered.to_sql(
-                table,
-                engine,
-                if_exists='append',
-                index=False
-            )
-
-            Logger.info(f"Inserted {len(df_filtered)} new records into Table: {table}.")
-            return len(df_filtered)
+        Logger.info(f"Fetching existing dates from Table: {table}.")
+        satellite_dates = MonitorCanaApiService.get_satellite_dates()
+        Logger.info(f"Fetched {len(satellite_dates)} existing dates from Table: {table}.")
     except Exception as e:
         Logger.error(f"Error fetching existing dates: {e}")
         return 0
+
+    existing_dates = {row[0] for row in satellite_dates}
+
+    df_filtered = df[~df[date_column].isin(existing_dates)]
+
+    if df_filtered.empty:
+        Logger.info("No new records to insert.")
+        return 0
+    try:
+        Logger.info(f"Inserting {len(df_filtered)} new records into Table: {table}.")
+        records = df_filtered.to_dict(orient='records')
+        insertados = MonitorCanaApiService.insert_satellite_data(records, table)
+        Logger.info(f"Insert response: {insertados['message']}")
+    except Exception as e:
+        Logger.error(f"Error inserting data into Table: {table}: {e}")
+        return 0
+    Logger.info(f"Inserted {len(df_filtered)} new records into Table: {table}.")
+    return len(df_filtered)
+
